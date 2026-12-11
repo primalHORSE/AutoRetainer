@@ -40,6 +40,7 @@ internal static unsafe class WorkshopUI
             }
         }
         UIUtils.DrawSearch();
+        DrawBulkSubmersibleControls();
         foreach(var data in sortedData.Where(x => (C.ShowAllInWorkshop || x.OfflineAirshipData.Count + x.OfflineSubmarineData.Count > 0) && !x.ExcludeWorkshop))
         {
             var search = Ref<string>.Get("SearchChara");
@@ -307,6 +308,62 @@ internal static unsafe class WorkshopUI
                 }
             }
         }
+    }
+
+    private static void DrawBulkSubmersibleControls()
+    {
+        var characters = C.OfflineData.Where(x => !x.ExcludeWorkshop && !C.Blacklist.Any(z => z.CID == x.CID) && x.OfflineSubmarineData.Count > 0).ToList();
+        var total = characters.Sum(x => x.OfflineSubmarineData.Count);
+        var active = characters.Sum(x => x.WorkshopEnabled ? x.OfflineSubmarineData.Count(v => x.EnabledSubs.Contains(v.Name)) : 0);
+        ImGuiEx.TextV($"Submersibles active in multi mode: {active}/{total}");
+        if(ImGuiEx.IconButtonWithText(FontAwesomeIcon.Check, "Enable all submersibles", characters.Count > 0))
+        {
+            var added = 0;
+            var skipped = 0;
+            foreach(var character in characters)
+            {
+                var occupied = character.OfflineAirshipData.Count(v => character.EnabledAirships.Contains(v.Name))
+                    + character.OfflineSubmarineData.Count(v => character.EnabledSubs.Contains(v.Name));
+                foreach(var vessel in character.OfflineSubmarineData)
+                {
+                    if(character.EnabledSubs.Contains(vessel.Name)) continue;
+                    if(occupied >= 4)
+                    {
+                        skipped++;
+                        continue;
+                    }
+                    if(character.EnabledSubs.Add(vessel.Name))
+                    {
+                        occupied++;
+                        added++;
+                    }
+                }
+                if(character.OfflineSubmarineData.Any(v => character.EnabledSubs.Contains(v.Name)))
+                {
+                    character.WorkshopEnabled = true;
+                }
+            }
+            if(skipped > 0)
+            {
+                Notify.Warning($"Enabled {added} submersibles; skipped {skipped} because their characters already have four enabled vessels");
+            }
+            else
+            {
+                Notify.Success($"Enabled {added} submersibles and deployables multi mode for their characters");
+            }
+        }
+        ImGuiEx.Tooltip("Enable registered submarines and deployables multi mode on their characters. Excluded characters are left alone. A character can have at most four enabled vessels, including airships.");
+        if(ImGuiEx.IconButtonWithText(FontAwesomeIcon.Times, "Disable all submersibles", characters.Count > 0))
+        {
+            foreach(var character in characters)
+            {
+                character.EnabledSubs.Clear();
+                character.WorkshopEnabled = false;
+            }
+            Notify.Success($"Disabled submersibles and deployables multi mode for {characters.Count} characters");
+        }
+        ImGuiEx.Tooltip("Disable submarines and deployables multi mode on their characters. Airship selections remain saved, but airships on those characters also pause. Excluded characters are left alone.");
+        ImGui.Separator();
     }
 
     private static string data1 = "";

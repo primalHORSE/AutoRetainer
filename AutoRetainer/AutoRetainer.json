@@ -5,7 +5,7 @@
   "Punchline": "Collect and assign ventures to your retainers from the comfort of your bed.",
   "Description": "Collect and assign ventures to your retainers from the comfort of your bed.",
   "ApplicableVersion": "any",
-  "RepoUrl": "https://github.com/PunishXIV/AutoRetainer",
+  "RepoUrl": "https://github.com/primalHORSE/AutoRetainer",
   "DalamudApiLevel": 15,
   "LoadPriority": 0,
   "IconUrl": "https://s3.puni.sh/media/plugin/24/icon-drb6aywk5m9.png"
