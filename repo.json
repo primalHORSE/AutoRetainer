@@ -1,0 +1,25 @@
+[
+  {
+    "Author": "NightmareXIV, kawaii",
+    "Name": "AutoRetainer",
+    "InternalName": "AutoRetainer",
+    "AssemblyVersion": "4.6.2.1000",
+    "Description": "Collect and assign ventures to your retainers from the comfort of your bed. This primalHORSE fork adds one-click bulk Deployables controls.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/primalHORSE/AutoRetainer",
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "IconUrl": "https://s3.puni.sh/media/plugin/24/icon-drb6aywk5m9.png",
+    "Punchline": "Collect and assign ventures to your retainers from the comfort of your bed.",
+    "AcceptsFeedback": true,
+    "Changelog": "Enable or disable Deployables automation for all registered characters and submersibles.",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "DownloadLinkInstall": "https://github.com/primalHORSE/AutoRetainer/releases/download/v4.6.2.1000/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/primalHORSE/AutoRetainer/releases/download/v4.6.2.1000/latest.zip",
+    "LastUpdate": "1797019119"
+  }
+]
