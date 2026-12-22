@@ -3,8 +3,8 @@
     "Author": "NightmareXIV, kawaii",
     "Name": "AutoRetainer",
     "InternalName": "AutoRetainer",
-    "AssemblyVersion": "4.6.2.1000",
-    "Description": "Collect and assign ventures to your retainers from the comfort of your bed. This primalHORSE fork adds one-click bulk Deployables controls.",
+    "AssemblyVersion": "4.6.2.1001",
+    "Description": "AutoRetainer with primalHORSE bulk Deployables controls and automatic Market Board undercutting.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/primalHORSE/AutoRetainer",
     "DalamudApiLevel": 15,
@@ -15,11 +15,11 @@
     "IconUrl": "https://s3.puni.sh/media/plugin/24/icon-drb6aywk5m9.png",
     "Punchline": "Collect and assign ventures to your retainers from the comfort of your bed.",
     "AcceptsFeedback": true,
-    "Changelog": "Enable or disable Deployables automation for all registered characters and submersibles.",
+    "Changelog": "Added Undercut All with 1-gil undercutting, self-undercut protection, HQ/NQ matching, configurable price protection and preview mode. Experimental.",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/primalHORSE/AutoRetainer/releases/download/v4.6.2.1000/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/primalHORSE/AutoRetainer/releases/download/v4.6.2.1000/latest.zip",
-    "LastUpdate": "1797019119"
+    "DownloadLinkInstall": "https://github.com/primalHORSE/AutoRetainer/releases/download/v4.6.2.1001/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/primalHORSE/AutoRetainer/releases/download/v4.6.2.1001/latest.zip",
+    "LastUpdate": "1797956051"
   }
 ]
