@@ -79,6 +79,7 @@ internal unsafe class RetainerListOverlay : Window
             }
         }
 
+        BulkPricing.Controls();
         Svc.PluginInterface.GetIpcProvider<object>(ApiConsts.OnMainControlsDraw).SendMessage();
 
         ImGui.SameLine();

@@ -86,12 +86,13 @@ public unsafe class AutoRetainer : IDalamudPlugin
 
     internal static OfflineCharacterData Data => Utils.GetCurrentCharacterData();
 
-    public AutoRetainer(IDalamudPluginInterface pi)
+    public AutoRetainer(IDalamudPluginInterface pi, Dalamud.Plugin.Services.IMarketBoard marketBoard)
     {
         //PluginLoader.CheckAndLoad(pi, "https://love.puni.sh/plugins/AutoRetainer/blacklist.txt", delegate
         {
             IPCBase.DefaultWrapper = SafeWrapper.AnyException;
             P = this;
+            BulkPricing.Board = marketBoard;
             ECommonsMain.Init(pi, this, Module.DalamudReflector);
             EzIPC.OnSafeInvocationException += x => InternalLog.Error(x.ToStringFull());
 #if CUSTOMCS
@@ -596,6 +597,7 @@ public unsafe class AutoRetainer : IDalamudPlugin
 
     private void Tick(object _)
     {
+        if(BulkPricing.Running) { BulkPricing.Tick(); return; }
         if(!IPC.Suppressed)
         {
             if(SchedulerMain.PluginEnabled && Svc.ClientState.LocalPlayer != null)
@@ -723,6 +725,7 @@ public unsafe class AutoRetainer : IDalamudPlugin
         {
             Safe(() => FFXIVInstanceMonitor.ReleaseLock());
             Safe(() => quickSellItems.Disable());
+            Safe(() => BulkPricing.Stop());
             Safe(() => quickSellItems.Dispose());
             Safe(() => Svc.PluginInterface.UiBuilder.Draw -= FPSLimiter.FPSLimit);
             Safe(() => Svc.PluginInterface.UiBuilder.Draw -= WindowSystem.Draw);
