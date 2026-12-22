@@ -33,7 +33,7 @@ internal static unsafe class BulkPricing
     private static bool waiting;
     private static int? request;
     private static long lowest, lastPacket;
-    private static readonly HashSet<int> seen = new();
+    private static readonly HashSet<(uint Item, int Request)> seen = new();
 
     private static bool Busy => IPC.Suppressed || MultiMode.Enabled || SchedulerMain.PluginEnabled || P.TaskManager.IsBusy;
     internal static void Controls()
@@ -106,18 +106,48 @@ internal static unsafe class BulkPricing
     private static AtkUnitBase* Ui(string key)
         => TryGetAddonByName<AtkUnitBase>(key, out var a) && IsAddonReady(a) ? a : null;
 
+    private static int wrongItem, repeated, otherQuality, own, invalidOffer;
+    private static string ItemLabel()
+    {
+        var label = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Item>().GetRow(listing.Id).Name.ToString();
+        return $"{label} {(listing.Hq ? "HQ" : "NQ")}";
+    }
+
+    private static string Decision()
+    {
+        var prefix = $"mine {price:N0}";
+        if(!request.HasValue)
+        {
+            if(repeated > 0) return $"{prefix} | skipped: repeated request for this item";
+            if(wrongItem > 0) return $"{prefix} | skipped: response item ID mismatch";
+            return $"{prefix} | skipped: no matching offers received before timeout";
+        }
+        if(lowest == long.MaxValue)
+            return $"{prefix} | skipped: no eligible competitor (own {own}, other quality {otherQuality}, invalid {invalidOffer})";
+        prefix += $" | competitor {lowest:N0}";
+        if(lowest <= 1) return $"{prefix} | skipped: 1 gil minimum";
+        if(price < lowest) return $"{prefix} | skipped: already cheaper";
+        if(target == 0) return $"{prefix} | skipped: {lowest - 1:N0} exceeds {limit}% drop limit";
+        return $"{prefix} | {(preview ? "preview" : "submitting")} {target:N0} gil";
+    }
+
     private static void Receive(IMarketBoardCurrentOfferings batch)
     {
         lock(gate)
         {
-            if(!waiting || seen.Contains(batch.RequestId) || batch.ItemListings.Count == 0) return;
-            if(batch.ItemListings.Any(x => x.ItemId != listing.Id)) return;
+            if(!waiting || batch.ItemListings.Count == 0) return;
+            if(batch.ItemListings.Any(x => x.ItemId != listing.Id)) { wrongItem++; return; }
+            if(seen.Contains((listing.Id, batch.RequestId))) { repeated++; return; }
             if(request.HasValue && request != batch.RequestId) return;
             request = batch.RequestId;
             lastPacket = Environment.TickCount64;
             foreach(var x in batch.ItemListings)
-                if(x.IsHq == listing.Hq && x.RetainerId != 0 && !ours.Contains(x.RetainerId) && x.PricePerUnit > 0)
-                    lowest = Math.Min(lowest, (long)x.PricePerUnit);
+            {
+                if(x.IsHq != listing.Hq) { otherQuality++; continue; }
+                if(x.RetainerId == 0 || x.PricePerUnit <= 0) { invalidOffer++; continue; }
+                if(ours.Contains(x.RetainerId)) { own++; continue; }
+                lowest = Math.Min(lowest, (long)x.PricePerUnit);
+            }
         }
     }
 
@@ -235,6 +265,7 @@ internal static unsafe class BulkPricing
             var actual = ListedPrice(agent);
             if(actual != target) return;
             changes++;
+            Svc.Chat.Print($"[Undercut All] {name} | {ItemLabel()} | list now shows {actual:N0} gil");
             row--;
             Move(Phase.List);
             return;
@@ -260,6 +291,7 @@ internal static unsafe class BulkPricing
                 if(results != null) { Finish("Market search already active"); return; }
                 lock(gate)
                 {
+                    wrongItem = repeated = otherQuality = own = invalidOffer = 0;
                     waiting = true;
                     request = null;
                     lowest = long.MaxValue;
@@ -275,7 +307,7 @@ internal static unsafe class BulkPricing
                 {
                     if(now - lastPacket < (request.HasValue ? 1300 : 6500)) return;
                     waiting = false;
-                    if(request.HasValue) seen.Add(request.Value);
+                    if(request.HasValue) seen.Add((listing.Id, request.Value));
                     target = MarketRule.Target(price, lowest, limit);
                 }
                 results->Close(true);
@@ -284,8 +316,7 @@ internal static unsafe class BulkPricing
             case Phase.Decide:
                 if(results != null) return;
                 checkedCount++;
-                var action = target == 0 ? "skip" : $"{price} → {target} gil";
-                Svc.Chat.Print($"[Undercut All{(preview ? " preview" : "")}] {name} • {sell->ItemName->NodeText.ToString()} • {action}");
+                Svc.Chat.Print($"[Undercut All{(preview ? " preview" : "")}] {name} | {ItemLabel()} | {Decision()}");
                 if(preview || target == 0)
                 {
                     if(target > 0) changes++;
